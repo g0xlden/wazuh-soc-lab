@@ -19,9 +19,11 @@ dc exec -T wazuh.manager /var/ossec/bin/agent_control -l | grep -q 'lab-ubuntu-0
 # Give the agent's FIM baseline time to finish, otherwise the first changes are not reported.
 sleep "${E2E_WARMUP:-30}"
 dc exec -T wazuh.agent lab-simulate cleanup >/dev/null
+# Only count alerts from this run, not from cleanup or earlier runs.
+since_ms="$(($(date +%s) * 1000))"
 dc exec -T wazuh.agent lab-simulate all
 
-query='{"size":0,"query":{"match":{"rule.groups":"soc_lab"}},"aggs":{"r":{"terms":{"field":"rule.id","size":50}}}}'
+query='{"size":0,"query":{"bool":{"filter":[{"match":{"rule.groups":"soc_lab"}},{"range":{"timestamp":{"gte":'"$since_ms"',"format":"epoch_millis"}}}]}},"aggs":{"r":{"terms":{"field":"rule.id","size":50}}}}'
 deadline=$((SECONDS + timeout_s))
 while :; do
   found="$(dc exec -T wazuh.indexer curl -sk -u admin:SecretPassword \
