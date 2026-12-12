@@ -1,0 +1,6 @@
+Dec 12 17:00:01 lab-ubuntu-01 sshd[201]: Failed password for analyst from 172.20.0.9 port 50001 ssh2
+Dec 12 17:00:02 lab-ubuntu-01 sshd[202]: Failed password for analyst from 172.20.0.9 port 50002 ssh2
+Dec 12 17:00:03 lab-ubuntu-01 sshd[203]: Failed password for analyst from 172.20.0.9 port 50003 ssh2
+Dec 12 17:00:04 lab-ubuntu-01 sshd[204]: Failed password for analyst from 172.20.0.9 port 50004 ssh2
+Dec 12 17:00:05 lab-ubuntu-01 sshd[205]: Failed password for analyst from 172.20.0.9 port 50005 ssh2
+Dec 12 17:00:09 lab-ubuntu-01 sshd[209]: Accepted password for analyst from 172.20.0.9 port 50009 ssh2

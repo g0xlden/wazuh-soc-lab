@@ -1,0 +1,136 @@
+<!--
+  SOC lab custom rules (IDs 100100-100199).
+  Each rule builds on a stock Wazuh rule, raises it to a level a SOC analyst
+  should look at, and tags it with the matching MITRE ATT&CK technique.
+  Triage steps for every rule: docs/playbooks/
+-->
+
+<!-- SSH brute force: T1110.001 Password Guessing, T1078 Valid Accounts -->
+<group name="soc_lab,sshd,authentication_failures,">
+
+  <rule id="100100" level="10" frequency="5" timeframe="120" ignore="60">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>SOC lab: SSH brute force, 5+ failed logins from $(srcip) in 2 minutes.</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="100101" level="13" timeframe="300">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>100100</if_matched_sid>
+    <same_source_ip />
+    <description>SOC lab: successful SSH login for $(dstuser) from $(srcip) right after a brute force.</description>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- sudo abuse: T1548.003 Sudo and Sudo Caching, T1003.008 /etc/passwd and /etc/shadow -->
+<group name="soc_lab,sudo,">
+
+  <!--
+    Child of the sudo decoder rule (5400) and of 5403 (first sudo by a user),
+    so the very first sudo command is covered too.
+  -->
+  <rule id="100110" level="6">
+    <if_sid>5400,5403</if_sid>
+    <regex> ; USER=root ; COMMAND=</regex>
+    <match negate="yes">incorrect password attempt</match>
+    <description>SOC lab: $(srcuser) ran a command as root with sudo.</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+  <rule id="100111" level="10">
+    <if_sid>100110</if_sid>
+    <field name="command" type="pcre2">^(/usr)?/bin/((ba|da|z)?sh|su)(\s|$)</field>
+    <description>SOC lab: $(srcuser) opened a root shell with sudo.</description>
+    <mitre>
+      <id>T1548.003</id>
+      <id>T1059.004</id>
+    </mitre>
+  </rule>
+
+  <rule id="100112" level="12">
+    <if_sid>100110</if_sid>
+    <field name="command" type="pcre2">/etc/g?shadow(\s|$)</field>
+    <description>SOC lab: $(srcuser) read password hashes (/etc/shadow) with sudo.</description>
+    <mitre>
+      <id>T1548.003</id>
+      <id>T1003.008</id>
+    </mitre>
+  </rule>
+
+  <rule id="100113" level="10">
+    <if_sid>5400</if_sid>
+    <match>3 incorrect password attempts</match>
+    <description>SOC lab: three wrong sudo passwords for $(srcuser).</description>
+    <mitre>
+      <id>T1548.003</id>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- Account persistence: T1136.001 Create Local Account, T1098 Account Manipulation -->
+<group name="soc_lab,adduser,">
+
+  <rule id="100120" level="10">
+    <if_sid>5902</if_sid>
+    <description>SOC lab: new local user account created.</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="100121" level="12">
+    <program_name>^usermod$|^gpasswd$</program_name>
+    <regex type="pcre2">add '\S+' to group '(sudo|admin|wheel|root|adm)'|user \S+ added by \S+ to group (sudo|admin|wheel|root|adm)</regex>
+    <description>SOC lab: user added to a privileged group (sudo/admin/root).</description>
+    <mitre>
+      <id>T1098</id>
+      <id>T1078.003</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- File integrity monitoring on persistence and credential files -->
+<group name="soc_lab,syscheck,">
+
+  <rule id="100130" level="10">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/(passwd|shadow|group|gshadow)$</field>
+    <description>SOC lab: account database changed ($(file)).</description>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+  <rule id="100131" level="12">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/sudoers(\.d/.+)?$</field>
+    <description>SOC lab: sudo permissions changed ($(file)).</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+  <rule id="100132" level="12">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">/\.ssh/authorized_keys$|^/etc/ssh/sshd_config(\.d/.+)?$</field>
+    <description>SOC lab: SSH access configuration changed ($(file)).</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+
+</group>
