@@ -106,7 +106,7 @@
 <group name="soc_lab,syscheck,">
 
   <rule id="100130" level="10">
-    <if_sid>550,554</if_sid>
+    <if_sid>550,553,554</if_sid>
     <field name="file" type="pcre2">^/etc/(passwd|shadow|group|gshadow)$</field>
     <description>SOC lab: account database changed ($(file)).</description>
     <mitre>
@@ -116,7 +116,7 @@
   </rule>
 
   <rule id="100131" level="12">
-    <if_sid>550,554</if_sid>
+    <if_sid>550,553,554</if_sid>
     <field name="file" type="pcre2">^/etc/sudoers(\.d/.+)?$</field>
     <description>SOC lab: sudo permissions changed ($(file)).</description>
     <mitre>
@@ -125,7 +125,7 @@
   </rule>
 
   <rule id="100132" level="12">
-    <if_sid>550,554</if_sid>
+    <if_sid>550,553,554</if_sid>
     <field name="file" type="pcre2">/\.ssh/authorized_keys$|^/etc/ssh/sshd_config(\.d/.+)?$</field>
     <description>SOC lab: SSH access configuration changed ($(file)).</description>
     <mitre>
