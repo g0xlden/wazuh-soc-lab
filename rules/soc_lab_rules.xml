@@ -92,7 +92,7 @@
 
   <rule id="100121" level="12">
     <program_name>^usermod$|^gpasswd$</program_name>
-    <regex type="pcre2">add '\S+' to (shadow )?group '(sudo|admin|wheel|root|adm)'|user \S+ added by \S+ to group (sudo|admin|wheel|root|adm)</regex>
+    <regex type="pcre2">add '\S+' to group '(sudo|admin|wheel|root|adm)'|user \S+ added by \S+ to group (sudo|admin|wheel|root|adm)</regex>
     <description>SOC lab: user added to a privileged group (sudo/admin/root).</description>
     <mitre>
       <id>T1098</id>
