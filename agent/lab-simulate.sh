@@ -88,7 +88,10 @@ fim_tampering() {
 
 cleanup() {
     log "Cleanup: undo the changes made by the simulator (these also show up as FIM events)"
-    rm -f "$SUDOERS_DROPIN" "$AUTHORIZED_KEYS"
+    rm -f "$SUDOERS_DROPIN"
+    if [ -f "$AUTHORIZED_KEYS" ]; then
+        sed -i '/ attacker@lab$/d' "$AUTHORIZED_KEYS"
+    fi
     if id "$ROGUE_USER" >/dev/null 2>&1; then
         userdel -r "$ROGUE_USER" 2>/dev/null
     fi
