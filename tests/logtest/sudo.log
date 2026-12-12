@@ -1,0 +1,4 @@
+Dec 12 17:01:00 lab-ubuntu-01 sudo:  analyst : TTY=unknown ; PWD=/home/analyst ; USER=root ; COMMAND=/usr/bin/apt list --installed
+Dec 12 17:01:01 lab-ubuntu-01 sudo:  analyst : TTY=unknown ; PWD=/home/analyst ; USER=root ; COMMAND=/bin/bash -c id
+Dec 12 17:01:02 lab-ubuntu-01 sudo:  analyst : TTY=unknown ; PWD=/home/analyst ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+Dec 12 17:01:03 lab-ubuntu-01 sudo:  analyst : 3 incorrect password attempts ; TTY=unknown ; PWD=/home/analyst ; USER=root ; COMMAND=/usr/bin/true
